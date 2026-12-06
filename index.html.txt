@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gava AI Assistant — සිංහල & English</title>
+  <style>
+    :root {
+      --bg-primary: #070d1a;
+      --bg-secondary: #0c162b;
+      --bg-card: #111f3b;
+      --bg-card-hover: #17294d;
+      --bg-bubble-ai: #101d36;
+      --bg-bubble-user: #1d4ed8;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --gold: #fbbf24;
+      --gold-bg: rgba(251, 191, 36, 0.12);
+      --success: #22c55e;
+    }
+
+    body.light-mode {
+      --bg-primary: #eef2ff;
+      --bg-secondary: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #eff6ff;
+      --bg-bubble-ai: #f1f5f9;
+      --bg-bubble-user: #2563eb;
+      --border-color: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #2563eb;
+      --accent-bright: #1d4ed8;
+      --accent-glow: rgba(37, 99, 235, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Noto Sans Sinhala", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #132854 0%, var(--bg-primary) 55%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.light-mode {
+      background: radial-gradient(circle at top right, #dbeafe 0%, var(--bg-primary) 60%);
+    }
+
+    .top-banner {
+      background: linear-gradient(135deg, rgba(15, 31, 66, 0.96), rgba(9, 19, 43, 0.98));
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      text-align: center;
+    }
+
+    body.light-mode .top-banner {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+    }
+
+    .top-banner h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    .top-banner p.subtitle {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .feature-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #f8fafc;
+      text-align: left;
+    }
+
+    .feature-pill:hover {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+    }
+
+    .pill-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .pill-sub {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 12px auto;
+      gap: 12px;
+      padding: 0 12px;
+    }
+
+    .sidebar {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: calc(100vh - 155px);
+      position: sticky;
+      top: 12px;
+      overflow-y: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .pro-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      cursor: pointer;
+    }
+
+    .pro-badge.active {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      border: 1px solid transparent;
+    }
+
+    .chat-item:hover, .chat-item.active {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+    }
+
+    .chat-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 145px;
+    }
+
+    .chat-item-meta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-bright);
+    }
+
+    .main-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 155px);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .messages-area {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      max-width: 88%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+    }
+
+    .msg-row.user .msg-avatar {
+      background: #334155;
+    }
+
+    .bubble {
+      background: var(--bg-bubble-ai);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #ffffff;
+      border: none;
+    }
+
+    .msg-time {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .msg-row.user .msg-time {
+      color: rgba(255, 255, 255, 0.78);
+      text-align: right;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .composer-wrap {
+      padding: 12px 18px 14px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .composer-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .send-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .send-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .tool-view {
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .tool-view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .result-box {
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .pro-list {
+      margin: 14px 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 8px 12px 14px;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .main-panel {
+        min-height: 70vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-banner">
+    <h1>Gava AI Assistant</h1>
+    <p class="subtitle">ඔබගේ පුද්ගලික AI සහායකයා — සිංහල සහ English දෙකෙන්ම</p>
+    <div class="feature-pills">
+      <button class="feature-pill" onclick="switchView('chat')">
+        <span>💬</span>
+        <div>
+          <span class="pill-title">Smart Chat</span>
+          <span class="pill-sub">සුහුරු සංවාද</span>
+        </div>
+      </button>
+      <button class="feature-pill" onclick="switchView('costing')">
+        <span>🧮</span>
+        <div>
+          <span class="pill-title">Costing &amp; Pricing</span>
+          <span class="pill-sub">පිරිවැය හා මිල ගණනය</span>
+        </div>
+      </button>
+      <button class="feature-pill" onclick="switchView('notebooks')">
+        <span>📓</span>
+        <div>
+          <span class="pill-title">Notebooks</span>
+          <span class="pill-sub">සටහන් පොත්</span>
+        </div>
+      </button>
+      <button class="feature-pill" onclick="openProModal()">
+        <span>✨</span>
+        <div>
+          <span class="pill-title">Gava Pro</span>
+          <span class="pill-sub">වැඩි පහසුකම්</span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-avatar">G</div>
+          <span class="brand-name">Gava AI</span>
+        </div>
+        <span id="proBadge" class="pro-badge" onclick="openProModal()">Free · Upgrade</span>
+      </div>
+
+      <button class="btn-primary" onclick="createNewChat()">+ New Chat</button>
+
+      <span class="section-label">Chats</span>
+      <div id="chatHistoryList" class="chat-list"></div>
+
+      <div class="nav-stack">
+        <button id="nav-chat" class="nav-btn active" onclick="switchView('chat')">💬 Smart Chat</button>
+        <button id="nav-costing" class="nav-btn" onclick="switchView('costing')">🧮 Costing Calculator</button>
+        <button id="nav-notebooks" class="nav-btn" onclick="switchView('notebooks')">📓 Notebooks</button>
+        <button id="nav-settings" class="nav-btn" onclick="switchView('settings')">⚙️ Settings &amp; API Key</button>
+        <button id="nav-about" class="nav-btn" onclick="switchView('about')">ℹ️ About Gava</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <div class="chat-header">
+        <div>
+          <strong id="activeViewTitle">Gava AI Assistant</strong>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);">
+            <span class="status-dot"></span><span id="connectionStatusText">Ready (Demo Mode — Add API Key for Live AI)</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="toggleTheme()" title="Theme">🌓</button>
+          <button class="icon-btn" onclick="clearCurrentChat()" title="Clear Chat">🗑️</button>
+        </div>
+      </div>
+
+      <!-- CHAT VIEW -->
+      <section id="view-chat" class="messages-area"></section>
+
+      <div id="chatComposer" class="composer-wrap">
+        <div class="composer-box">
+          <input id="messageInput" type="text" placeholder="Message Gava AI... (සිංහලෙන් හෝ English වලින් අසන්න)" onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+      <!-- COSTING & PRICING VIEW -->
+      <section id="view-costing" class="tool-view">
+        <div class="card">
+          <h2>Business Costing &amp; Pricing Calculator</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 4px;">
+            නිෂ්පාදනයක හෝ සේවාවක ඒකක පිරිවැය (Unit Cost) සහ නිර්දේශිත විකුණුම් මිල (Selling Price) ගණනය කරන්න.
+          </p>
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="field">
+              <label>Batch / Product Name (නිෂ්පාදනය)</label>
+              <input id="costProductName" type="text" value="Homemade Cake / Craft Batch" />
+            </div>
+            <div class="field">
+              <label>Batch Size (නිපදවන ඒකක ගණන)</label>
+              <input id="costUnits" type="number" min="1" value="10" />
+            </div>
+            <div class="field">
+              <label>Raw Materials Cost (අමුද්‍රව්‍ය වියදම - LKR)</label>
+              <input id="costMaterials" type="number" min="0" value="4500" />
+            </div>
+            <div class="field">
+              <label>Packaging &amp; Labels (ඇසුරුම් වියදම - LKR)</label>
+              <input id="costPackaging" type="number" min="0" value="800" />
+            </div>
+            <div class="field">
+              <label>Labor &amp; Utilities (ශ්‍රමය, විදුලිය / ගෑස් - LKR)</label>
+              <input id="costOverhead" type="number" min="0" value="1200" />
+            </div>
+            <div class="field">
+              <label>Target Profit Margin (ලාභ ආන්තිකය %)</label>
+              <input id="costMargin" type="number" min="0" max="90" value="30" />
+            </div>
+          </div>
+          <button class="btn-primary" style="margin-top: 14px; max-width: 240px;" onclick="calculatePricing()">Calculate Cost &amp; Price</button>
+          <div id="costingResult" class="result-box">
+            <strong>Result:</strong> Click "Calculate Cost &amp; Price" to see unit cost, selling price, and batch profit.
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTEBOOKS VIEW -->
+      <section id="view-notebooks" class="tool-view">
+        <div class="card">
+          <h2>Notebooks (සටහන් පොත්)</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 4px;">
+            ඔබගේ අදහස්, recipes, costing notes හෝ study points මෙහි save කර තබාගන්න.
+          </p>
+          <div class="field" style="margin-top: 12px;">
+            <label>Note Title</label>
+            <input id="noteTitle" type="text" placeholder="උදා: Pricing & Packaging Notes" />
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label>Note Content</label>
+            <textarea id="noteBody" rows="4" placeholder="සටහන මෙහි ලියන්න..."></textarea>
+          </div>
+          <button class="btn-primary" style="margin-top: 12px; max-width: 200px;" onclick="saveNote()">Save Note</button>
+        </div>
+        <div id="notesContainer" class="grid-2"></div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="tool-view">
+        <div class="card">
+          <h2>Settings &amp; Gemini API Key</h2>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 4px;">
+            ඔබගේ Gemini API key එක ඔබේ browser එකේ <code>localStorage</code> තුළ පමණක් save වේ. Public code එකේ hardcode නොකරන්න.
+          </p>
+          <div class="field" style="margin-top: 14px;">
+            <label>Gemini API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." />
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label>Model</label>
+            <select id="modelSelect">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast &amp; Recommended)</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash (Balanced)</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <button class="btn-primary" style="max-width: 180px;" onclick="saveSettings()">Save Settings</button>
+            <button class="icon-btn" onclick="clearApiKey()">Clear Saved Key</button>
+          </div>
+          <p id="settingsFeedback" style="margin-top: 10px; font-size: 0.85rem; color: var(--accent-bright);"></p>
+        </div>
+      </section>
+
+      <!-- ABOUT VIEW -->
+      <section id="view-about" class="tool-view">
+        <div class="card">
+          <h2>About Gava AI Assistant</h2>
+          <p style="margin-top: 8px; line-height: 1.6; color: var(--text-secondary);">
+            <strong>Gava AI</strong> යනු සිංහල සහ English භාෂා දෙකෙන්ම සංවාද, study support, business costing calculations, notebooks සහ Gava Pro upgrade workflow සඳහා නිර්මාණය කරන ලද standalone web assistant එකකි.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer-note">
+    Gava AI Assistant · Sinhala &amp; English Web Edition · Powered by Gemini API
+  </footer>
+
+  <!-- GAVA PRO MODAL -->
+  <div id="proModal" class="modal-backdrop" onclick="if(event.target===this) closeProModal()">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="color: var(--gold);">✨ Upgrade to Gava Pro</h2>
+        <button class="icon-btn" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 6px;">
+        ව්‍යාපාරික සැලසුම්, ගැඹුරු විශ්ලේෂණ සහ අමතර පහසුකම් සඳහා Gava Pro වෙත යාවත්කාලීන කරන්න.
+      </p>
+      <ul class="pro-list">
+        <li>✅ Priority responses &amp; detailed business/study breakdowns</li>
+        <li>✅ Multi-item costing presets &amp; profit margin comparisons</li>
+        <li>✅ Unlimited Notebooks &amp; exportable summaries</li>
+        <li>✅ Early access to upcoming Gava Pro tools</li>
+      </ul>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+        <button class="btn-primary" style="flex: 1;" onclick="toggleProDemo()">
+          <span id="proToggleLabel">Activate Pro (Demo Preview)</span>
+        </button>
+        <button class="icon-btn" onclick="closeProModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      chats: "gava_chats_v1",
+      activeChat: "gava_active_chat_v1",
+      notes: "gava_notes_v1",
+      apiKey: "gava_gemini_key_v1",
+      model: "gava_gemini_model_v1",
+      pro: "gava_pro_demo_v1",
+      theme: "gava_theme_v1"
+    };
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function defaultChats() {
+      return [
+        {
+          id: "chat-1",
+          title: "ආයුබෝවන්!",
+          timeLabel: "10:30 AM",
+          messages: [
+            {
+              role: "ai",
+              text: "ආයුබෝවන්! ඔබට අද මොනවාද උදව් කරන්න?\nHello! How can I help you today?",
+              time: "10:30 AM",
+              showActions: false
+            },
+            {
+              role: "user",
+              text: "ප්‍රභාසංශ්ලේෂණය කියන්නේ කුමක්ද?\nWhat is photosynthesis?",
+              time: "10:31 AM",
+              showActions: false
+            },
+            {
+              role: "ai",
+              text: "ප්‍රභාසංශ්ලේෂණය යනු ශාක හරිතලව තුළ සූර්යාලෝකය, ජලය හා කාබන් ඩයොක්සයිඩ් යොදා ගෙන ග්ලූකෝස් (ආහාර) නිෂ්පාදනය කරන ක්‍රියාවලියකි.\nPhotosynthesis is the process by which green plants use sunlight, water, and carbon dioxide to produce glucose and oxygen.",
+              time: "10:31 AM",
+              showActions: true
+            }
+          ]
+        }
+      ];
+    }
+
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.chats) || "null") || defaultChats();
+    let activeChatId = localStorage.getItem(STORAGE_KEYS.activeChat) || chats[0].id;
+    let notes = JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || "null") || [
+      { id: 1, title: "Gava Launch Checklist", body: "1. Upload index.html to GitHub\n2. Enable GitHub Pages\n3. Test Costing Calculator & API Key" }
+    ];
+    let isProDemo = localStorage.getItem(STORAGE_KEYS.pro) === "true";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.chats, JSON.stringify(chats));
+      localStorage.setItem(STORAGE_KEYS.activeChat, activeChatId);
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notes));
+    }
+
+    function getActiveChat() {
+      return chats.find(c => c.id === activeChatId) || chats[0];
+    }
+
+    function updateStatusBadge() {
+      const key = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+      const statusEl = document.getElementById("connectionStatusText");
+      statusEl.textContent = key
+        ? `Online · Live Gemini (${localStorage.getItem(STORAGE_KEYS.model) || "gemini-3.5-flash-lite"})`
+        : "Ready (Demo Mode — Add API Key in Settings for Live AI)";
+
+      const badge = document.getElementById("proBadge");
+      const label = document.getElementById("proToggleLabel");
+      if (isProDemo) {
+        badge.textContent = "Gava Pro ✨";
+        badge.classList.add("active");
+        label.textContent = "Deactivate Pro (Demo Preview)";
+      } else {
+        badge.textContent = "Free · Upgrade";
+        badge.classList.remove("active");
+        label.textContent = "Activate Pro (Demo Preview)";
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("chatHistoryList");
+      list.innerHTML = "";
+      chats.forEach(chat => {
+        const div = document.createElement("div");
+        div.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
+        div.onclick = () => {
+          activeChatId = chat.id;
+          saveState();
+          switchView("chat");
+          renderAll();
+        };
+        div.innerHTML = `
+          <span class="chat-item-title">💬 ${escapeHtml(chat.title)}</span>
+          <span class="chat-item-meta">${escapeHtml(chat.timeLabel || "")}</span>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("view-chat");
+      const chat = getActiveChat();
+      container.innerHTML = "";
+
+      chat.messages.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "msg-row " + (m.role === "user" ? "user" : "ai");
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar";
+        avatar.textContent = m.role === "user" ? "U" : "G";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerHTML = `${escapeHtml(m.text).replace(/\n/g, "<br>")}<span class="msg-time">${escapeHtml(m.time || "")}</span>`;
+
+        if (m.role === "ai" && m.showActions) {
+          const actions = document.createElement("div");
+          actions.className = "quick-actions";
+          const quickList = [
+            { label: "Explain more · වැඩි පැහැදිලි කරන්න", prompt: "Explain the previous answer in more detail with clear steps." },
+            { label: "Examples · උදාහරණ", prompt: "Give practical Sinhala and English examples for the previous topic." },
+            { label: "In English · English වලින්", prompt: "Rewrite the previous answer clearly in English." },
+            { label: "Summarize · සාරාංශය", prompt: "Summarize the previous answer into 3 short bullet points." }
+          ];
+          quickList.forEach(q => {
+            const btn = document.createElement("button");
+            btn.className = "chip-btn";
+            btn.textContent = q.label;
+            btn.onclick = () => sendMessage(q.prompt);
+            actions.appendChild(btn);
+          });
+          bubble.appendChild(actions);
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        container.appendChild(row);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function callGemini(promptText) {
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
+      const model = localStorage.getItem(STORAGE_KEYS.model) || "gemini-3.5-flash-lite";
+
+      if (!apiKey) {
+        return `Demo පිළිතුර: "${promptText}" ගැන සජීවී AI පිළිතුරක් ලබාගන්න Settings & API Key වෙත ගොස් ඔබේ Gemini API Key එක ඇතුළත් කරන්න.\n\nDemo reply: Add your Gemini API key in Settings & API Key for live responses.`;
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `API Error (${res.status})`);
+      }
+
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response text returned.";
+    }
+
+    async function sendMessage(overridePrompt) {
+      const input = document.getElementById("messageInput");
+      const text = (typeof overridePrompt === "string" ? overridePrompt : input.value).trim();
+      if (!text) return;
+
+      if (typeof overridePrompt !== "string") {
+        input.value = "";
+      }
+
+      switchView("chat");
+      const chat = getActiveChat();
+      const t = nowTime();
+
+      if (chat.messages.length === 0 || chat.title === "New Chat") {
+        chat.title = text.slice(0, 26);
+        chat.timeLabel = t;
+      }
+
+      chat.messages.push({ role: "user", text, time: t, showActions: false });
+      chat.messages.push({ role: "ai", text: "Thinking...", time: t, showActions: false });
+      saveState();
+      renderAll();
+
+      const thinkingIndex = chat.messages.length - 1;
+      try {
+        const reply = await callGemini(text);
+        chat.messages[thinkingIndex] = { role: "ai", text: reply, time: nowTime(), showActions: true };
+      } catch (err) {
+        chat.messages[thinkingIndex] = {
+          role: "ai",
+          text: `⚠️ Error: ${err.message}\nSettings & API Key පරීක්ෂා කර නැවත උත්සාහ කරන්න.`,
+          time: nowTime(),
+          showActions: false
+        };
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function createNewChat() {
+      const id = "chat-" + Date.now();
+      const t = nowTime();
+      chats.unshift({
+        id,
+        title: "New Chat",
+        timeLabel: t,
+        messages: [
+          {
+            role: "ai",
+            text: "ආයුබෝවන්! අලුත් සංවාදයක් ආරම්භ කළා. ඔබට මොනවාද දැනගන්න ඕනේ?",
+            time: t,
+            showActions: false
+          }
+        ]
+      });
+      activeChatId = id;
+      saveState();
+      switchView("chat");
+      renderAll();
+    }
+
+    function clearCurrentChat() {
+      const chat = getActiveChat();
+      chat.messages = [];
+      saveState();
+      renderMessages();
+    }
+
+    function switchView(viewName) {
+      const views = ["chat", "costing", "notebooks", "settings", "about"];
+      const titles = {
+        chat: "Gava AI Assistant",
+        costing: "Business Costing & Pricing Calculator",
+        notebooks: "Notebooks (සටහන් පොත්)",
+        settings: "Settings & Gemini API Key",
+        about: "About Gava AI Assistant"
+      };
+
+      views.forEach(v => {
+        const navBtn = document.getElementById("nav-" + v);
+        if (navBtn) navBtn.classList.toggle("active", v === viewName);
+
+        if (v === "chat") {
+          document.getElementById("view-chat").style.display = viewName === "chat" ? "flex" : "none";
+          document.getElementById("chatComposer").style.display = viewName === "chat" ? "block" : "none";
+        } else {
+          const el = document.getElementById("view-" + v);
+          if (el) el.classList.toggle("active", v === viewName);
+        }
+      });
+
+      document.getElementById("activeViewTitle").textContent = titles[viewName] || "Gava AI Assistant";
+      if (viewName === "notebooks") renderNotes();
+    }
+
+    function calculatePricing() {
+      const product = document.getElementById("costProductName").value.trim() || "Item";
+      const units = Math.max(1, Number(document.getElementById("costUnits").value) || 1);
+      const materials = Math.max(0, Number(document.getElementById("costMaterials").value) || 0);
+      const packaging = Math.max(0, Number(document.getElementById("costPackaging").value) || 0);
+      const overhead = Math.max(0, Number(document.getElementById("costOverhead").value) || 0);
+      const margin = Math.min(90, Math.max(0, Number(document.getElementById("costMargin").value) || 0));
+
+      const totalCost = materials + packaging + overhead;
+      const unitCost = totalCost / units;
+      const sellingPricePerUnit = margin >= 95 ? unitCost * 2 : unitCost / (1 - margin / 100);
+      const totalRevenue = sellingPricePerUnit * units;
+      const netProfit = totalRevenue - totalCost;
+
+      document.getElementById("costingResult").innerHTML = `
+        <div style="font-size: 0.95rem; line-height: 1.7;">
+          <strong>${escapeHtml(product)}</strong> (${units} units)<br>
+          • Total Batch Cost: <strong>LKR ${totalCost.toFixed(2)}</strong><br>
+          • Cost per Unit: <strong>LKR ${unitCost.toFixed(2)}</strong><br>
+          • Recommended Selling Price per Unit (${margin}% margin): <strong>LKR ${sellingPricePerUnit.toFixed(2)}</strong><br>
+          • Estimated Batch Profit: <strong style="color: var(--success);">LKR ${netProfit.toFixed(2)}</strong>
+        </div>
+      `;
+    }
+
+    function saveNote() {
+      const title = document.getElementById("noteTitle").value.trim();
+      const body = document.getElementById("noteBody").value.trim();
+      if (!title && !body) return;
+
+      notes.unshift({
+        id: Date.now(),
+        title: title || "Untitled Note",
+        body
+      });
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteBody").value = "";
+      saveState();
+      renderNotes();
+    }
+
+    function deleteNote(id) {
+      notes = notes.filter(n => n.id !== id);
+      saveState();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const container = document.getElementById("notesContainer");
+      container.innerHTML = "";
+      notes.forEach(n => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${escapeHtml(n.title)}</strong>
+            <button class="icon-btn" onclick="deleteNote(${n.id})">🗑️</button>
+          </div>
+          <p style="margin-top:8px; font-size:0.88rem; color:var(--text-secondary); white-space:pre-line;">${escapeHtml(n.body)}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      if (key) {
+        localStorage.setItem(STORAGE_KEYS.apiKey, key);
+      }
+      localStorage.setItem(STORAGE_KEYS.model, model);
+      updateStatusBadge();
+      document.getElementById("settingsFeedback").textContent = "✅ Settings saved in your browser.";
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      document.getElementById("apiKeyInput").value = "";
+      updateStatusBadge();
+      document.getElementById("settingsFeedback").textContent = "Cleared saved API key.";
+    }
+
+    function openProModal() {
+      document.getElementById("proModal").classList.add("open");
+    }
+
+    function closeProModal() {
+      document.getElementById("proModal").classList.remove("open");
+    }
+
+    function toggleProDemo() {
+      isProDemo = !isProDemo;
+      localStorage.setItem(STORAGE_KEYS.pro, String(isProDemo));
+      updateStatusBadge();
+      closeProModal();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle
